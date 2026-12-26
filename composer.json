@@ -1,0 +1,30 @@
+{
+    "name": "uha/rubika-ws",
+    "description": "Laravel 13 + PHP 8.4 Composer package for Rubika Web Automation Service (RubikaWS)",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": "^8.4",
+        "illuminate/support": "^13.0",
+        "illuminate/http": "^13.0",
+        "illuminate/bus": "^13.0",
+        "illuminate/queue": "^13.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "RubikaWS\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "RubikaWS\\RubikaWSServiceProvider"
+            ],
+            "aliases": {
+                "RubikaWS": "RubikaWS\\Facades\\RubikaWS"
+            }
+        }
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true
+}
