@@ -32,11 +32,21 @@ readonly class IncomingMessage
         return $this->media !== null;
     }
 
+    public function extractContactId(): ?int
+    {
+        if (preg_match('/-#(\d+)$/', $this->sender, $matches) === 1) {
+            return (int) $matches[1];
+        }
+
+        return null;
+    }
+
     public function toArray(): array
     {
         return [
             'peerId' => $this->peerId,
             'sender' => $this->sender,
+            'contactId' => $this->extractContactId(),
             'text' => $this->text,
             'media' => $this->media?->toArray(),
             'timestamp' => $this->timestamp,

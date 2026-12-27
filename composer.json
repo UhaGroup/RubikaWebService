@@ -1,5 +1,6 @@
 {
-    "name": "uhagroup/rubika-web-service",
+    "name": "uha/rubika-ws",
+    "version": "2.0.0",
     "description": "Laravel 13 + PHP 8.4 Composer package for Rubika Web Automation Service (RubikaWS)",
     "type": "library",
     "license": "MIT",

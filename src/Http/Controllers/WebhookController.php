@@ -14,10 +14,15 @@ class WebhookController extends Controller
 {
     public function __invoke(Request $request): JsonResponse
     {
-        $secret = config('rubika-ws.webhook.secret');
+        $secret = trim((string) config('rubika-ws.webhook.secret', ''));
 
-        if ($secret && $request->header('X-Webhook-Secret') !== $secret && $request->query('secret') !== $secret) {
-            return response()->json(['error' => 'Unauthorized webhook'], 401);
+        if ($secret !== '') {
+            $headerSecret = trim((string) $request->header('X-Webhook-Secret', ''));
+            $querySecret = trim((string) $request->query('secret', ''));
+
+            if (!hash_equals($secret, $headerSecret) && !hash_equals($secret, $querySecret)) {
+                return response()->json(['error' => 'Unauthorized webhook'], 401);
+            }
         }
 
         $message = IncomingMessage::fromArray($request->all());

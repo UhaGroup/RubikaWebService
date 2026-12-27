@@ -68,6 +68,20 @@ class RubikaWSClient
         return preg_replace('/\s+/', '', trim($phone)) ?? trim($phone);
     }
 
+    protected function saveBinaryIfPathProvided(string $binary, ?string $saveToPath): void
+    {
+        if ($saveToPath === null) {
+            return;
+        }
+
+        $dir = dirname($saveToPath);
+        if (!is_dir($dir)) {
+            mkdir($dir, 0755, true);
+        }
+
+        file_put_contents($saveToPath, $binary);
+    }
+
     // -------------------------------------------------------------------------
     // Status & Authentication
     // -------------------------------------------------------------------------
@@ -267,8 +281,31 @@ class RubikaWSClient
         );
     }
 
+    public function clearChatHistory(int $contactId): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/chats/clear-history', [
+                'contact_id' => $contactId,
+            ])
+        );
+    }
+
+    public function clearConversion(int $contactId): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/chats/clear-conversion', [
+                'contact_id' => $contactId,
+            ])
+        );
+    }
+
+    public function clearConversation(int $contactId): array
+    {
+        return $this->clearConversion($contactId);
+    }
+
     // -------------------------------------------------------------------------
-    // Contacts
+    // Contacts (SQLite + Rubika Web)
     // -------------------------------------------------------------------------
 
     public function contacts(?string $phone = null): array
@@ -277,7 +314,7 @@ class RubikaWSClient
             return $this->searchContact($phone);
         }
 
-        return $this->chats();
+        return $this->handleJsonResponse($this->client()->get('/contacts'));
     }
 
     public function searchContact(string $phone): array
@@ -298,8 +335,107 @@ class RubikaWSClient
         );
     }
 
+    public function renameContact(int $contactId, string $name): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/contacts/rename', [
+                'contact_id' => $contactId,
+                'name' => trim($name),
+            ])
+        );
+    }
+
+    public function deleteContact(int $contactId): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/contacts/delete', [
+                'contact_id' => $contactId,
+            ])
+        );
+    }
+
     // -------------------------------------------------------------------------
-    // Logs, Media & Debug
+    // Files Management (SQLite + Disk)
+    // -------------------------------------------------------------------------
+
+    public function getListFiles(int $page = 1, int $count = 20): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->get('/files', [
+                'page' => max(1, $page),
+                'count' => max(1, min(500, $count)),
+            ])
+        );
+    }
+
+    public function files(int $page = 1, int $count = 20): array
+    {
+        return $this->getListFiles($page, $count);
+    }
+
+    /**
+     * @param array<int, int|string> $ids
+     */
+    public function deleteFiles(array $ids): array
+    {
+        $cleanIds = array_values(array_filter(
+            array_map(static fn (int|string $id): int => (int) $id, $ids),
+            static fn (int $id): bool => $id > 0,
+        ));
+
+        return $this->handleJsonResponse(
+            $this->client()->post('/files/delete', [
+                'ids' => $cleanIds,
+            ])
+        );
+    }
+
+    public function downloadFile(int $fileId, ?string $saveToPath = null): string
+    {
+        $response = $this->client()->get("/files/download/{$fileId}");
+
+        if ($response->failed()) {
+            $json = $response->json();
+            $error = is_array($json) ? (string) ($json['error'] ?? '') : '';
+
+            throw new RubikaWSException(
+                message: $error !== '' ? $error : "Failed to download file #{$fileId}",
+                statusCode: $response->status(),
+                responseBody: is_array($json) ? $json : null,
+            );
+        }
+
+        $binary = $response->body();
+        $this->saveBinaryIfPathProvided($binary, $saveToPath);
+
+        return $binary;
+    }
+
+    public function downloadMedia(string $filenameOrUrl, ?string $saveToPath = null): string
+    {
+        $url = str_starts_with($filenameOrUrl, 'http://') || str_starts_with($filenameOrUrl, 'https://')
+            ? $filenameOrUrl
+            : $this->baseUrl . '/media/' . ltrim($filenameOrUrl, '/');
+
+        $response = Http::timeout($this->timeout)
+            ->connectTimeout($this->connectTimeout)
+            ->get($url);
+
+        if ($response->failed()) {
+            throw new RubikaWSException(
+                message: "Failed to download media: {$url}",
+                statusCode: $response->status(),
+            );
+        }
+
+        $binary = $response->body();
+        $this->saveBinaryIfPathProvided($binary, $saveToPath);
+
+        return $binary;
+    }
+
+    // -------------------------------------------------------------------------
+    // Logs & Debug
     // -------------------------------------------------------------------------
 
     public function logs(int|float $h = 6, LogType|string $type = LogType::All, int $limit = 500): array
@@ -326,6 +462,35 @@ class RubikaWSClient
         );
     }
 
+    public function getMonitorLogs(int $min = 10, int $limit = 500): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->get('/logs/monitor', [
+                'min' => max(1, $min),
+                'limit' => max(1, min(5000, $limit)),
+            ])
+        );
+    }
+
+    public function getLogs(int $min = 10, int $limit = 500): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->get('/logs/system', [
+                'min' => max(1, $min),
+                'limit' => max(1, min(5000, $limit)),
+            ])
+        );
+    }
+
+    public function clearLogs(bool $justBackup = true): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/logs/clear', [
+                'just_backup' => $justBackup,
+            ])
+        );
+    }
+
     public function screenshot(?string $saveToPath = null): string
     {
         $response = $this->client()->get('/debug/screenshot');
@@ -338,44 +503,7 @@ class RubikaWSClient
         }
 
         $binary = $response->body();
-
-        if ($saveToPath !== null) {
-            $dir = dirname($saveToPath);
-            if (!is_dir($dir)) {
-                mkdir($dir, 0755, true);
-            }
-            file_put_contents($saveToPath, $binary);
-        }
-
-        return $binary;
-    }
-
-    public function downloadMedia(string $filenameOrUrl, ?string $saveToPath = null): string
-    {
-        $url = str_starts_with($filenameOrUrl, 'http://') || str_starts_with($filenameOrUrl, 'https://')
-            ? $filenameOrUrl
-            : $this->baseUrl . '/media/' . ltrim($filenameOrUrl, '/');
-
-        $response = Http::timeout($this->timeout)
-            ->connectTimeout($this->connectTimeout)
-            ->get($url);
-
-        if ($response->failed()) {
-            throw new RubikaWSException(
-                message: "Failed to download media: {$url}",
-                statusCode: $response->status(),
-            );
-        }
-
-        $binary = $response->body();
-
-        if ($saveToPath !== null) {
-            $dir = dirname($saveToPath);
-            if (!is_dir($dir)) {
-                mkdir($dir, 0755, true);
-            }
-            file_put_contents($saveToPath, $binary);
-        }
+        $this->saveBinaryIfPathProvided($binary, $saveToPath);
 
         return $binary;
     }

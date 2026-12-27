@@ -12,6 +12,7 @@ readonly class IncomingMedia
         public ?int $size,
         public ?string $filename,
         public string $downloadUrl,
+        public ?int $fileId = null,
     ) {}
 
     public static function fromArray(?array $data): ?self
@@ -26,12 +27,14 @@ readonly class IncomingMedia
             size: isset($data['size']) ? (int) $data['size'] : null,
             filename: isset($data['filename']) ? (string) $data['filename'] : null,
             downloadUrl: (string) $data['downloadUrl'],
+            fileId: isset($data['fileId']) ? (int) $data['fileId'] : null,
         );
     }
 
     public function toArray(): array
     {
         return [
+            'fileId' => $this->fileId,
             'mime' => $this->mime,
             'originalName' => $this->originalName,
             'size' => $this->size,
