@@ -341,7 +341,7 @@ class RubikaWSClient
         );
     }
 
-    public function renameContact(int|string $contactId, string $name): array
+    public function renameContact(string $contactId, string $name): array
     {
         return $this->handleJsonResponse(
             $this->client()->post('/contacts/rename', [
