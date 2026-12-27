@@ -341,21 +341,21 @@ class RubikaWSClient
         );
     }
 
-    public function renameContact(int $contactId, string $name): array
+    public function renameContact(int|string $contactId, string $name): array
     {
         return $this->handleJsonResponse(
             $this->client()->post('/contacts/rename', [
-                'contact_id' => $contactId,
+                'contact_id' => $this->normalizeContactId($contactId),
                 'name' => trim($name),
             ])
         );
     }
 
-    public function deleteContact(int $contactId): array
+    public function deleteContact(int|string $contactId): array
     {
         return $this->handleJsonResponse(
             $this->client()->post('/contacts/delete', [
-                'contact_id' => $contactId,
+                'contact_id' => $this->normalizeContactId($contactId),
             ])
         );
     }
@@ -513,4 +513,18 @@ class RubikaWSClient
 
         return $binary;
     }
+
+    protected function normalizeContactId(int|string $contactId): int
+    {
+        if (is_int($contactId)) {
+            return $contactId;
+        }
+
+        if (preg_match('/^C?(\d+)$/i', trim($contactId), $matches) === 1) {
+            return (int) $matches[1];
+        }
+
+        throw new RubikaWSException("Invalid contact ID: {$contactId}");
+    }
+
 }
