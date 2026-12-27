@@ -326,11 +326,17 @@ class RubikaWSClient
         );
     }
 
-    public function addContact(string $phone): array
+    public function addContact(string $phone, string $name): array
     {
+        $cleanName = trim($name);
+        if ($cleanName === '') {
+            throw new RubikaWSException('Contact name is required');
+        }
+
         return $this->handleJsonResponse(
             $this->client()->post('/contacts/add', [
                 'phone' => $this->normalizePhone($phone),
+                                  'name' => $cleanName,
             ])
         );
     }

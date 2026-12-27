@@ -29,7 +29,6 @@ use RubikaWS\RubikaWSClient;
  * @method static array clearConversation(int $contactId)
  * @method static array contacts(?string $phone = null)
  * @method static array searchContact(string $phone)
- * @method static array addContact(string $phone)
  * @method static array renameContact(int $contactId, string $name)
  * @method static array deleteContact(int $contactId)
  * @method static array getListFiles(int $page = 1, int $count = 20)
@@ -43,6 +42,7 @@ use RubikaWS\RubikaWSClient;
  * @method static array getLogs(int $min = 10, int $limit = 500)
  * @method static array clearLogs(bool $justBackup = true)
  * @method static string screenshot(?string $saveToPath = null)
+ * @method static array addContact(string $phone, string $name)
  *
  * @see \RubikaWS\RubikaWSClient
  */

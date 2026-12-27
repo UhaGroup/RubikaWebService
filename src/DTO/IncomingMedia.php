@@ -31,6 +31,16 @@ readonly class IncomingMedia
         );
     }
 
+    public function extractContactId(): ?int
+    {
+        if (preg_match('/-#\{(\d+)\}$/', $this->sender, $matches) === 1) {
+            return (int) $matches[1];
+        }
+
+        return null;
+    }
+
+
     public function toArray(): array
     {
         return [
