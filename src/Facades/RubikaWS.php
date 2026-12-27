@@ -24,13 +24,8 @@ use RubikaWS\RubikaWSClient;
  * @method static array cleanInput(string $phone)
  * @method static array sendDrafted(string $phone)
  * @method static array messages(string $phone, int $limit = 20)
- * @method static array clearChatHistory(int $contactId)
- * @method static array clearConversion(int $contactId)
- * @method static array clearConversation(int $contactId)
  * @method static array contacts(?string $phone = null)
  * @method static array searchContact(string $phone)
- * @method static array renameContact(int $contactId, string $name)
- * @method static array deleteContact(int $contactId)
  * @method static array getListFiles(int $page = 1, int $count = 20)
  * @method static array files(int $page = 1, int $count = 20)
  * @method static array deleteFiles(array $ids)
@@ -43,6 +38,12 @@ use RubikaWS\RubikaWSClient;
  * @method static array clearLogs(bool $justBackup = true)
  * @method static string screenshot(?string $saveToPath = null)
  * @method static array addContact(string $phone, string $name)
+ * @method static array clearChatHistory(int|string $contactId)
+ * @method static array clearConversion(int|string $contactId)
+ * @method static array clearConversation(int|string $contactId)
+ * @method static array renameContact(int|string $contactId, string $name)
+ * @method static array deleteContact(int|string $contactId)
+
  *
  * @see \RubikaWS\RubikaWSClient
  */
