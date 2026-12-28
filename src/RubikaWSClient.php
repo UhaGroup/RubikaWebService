@@ -68,6 +68,19 @@ class RubikaWSClient
         return preg_replace('/\s+/', '', trim($phone)) ?? trim($phone);
     }
 
+    protected function normalizeContactId(int|string $contactId): int
+    {
+        if (is_int($contactId)) {
+            return $contactId;
+        }
+
+        if (preg_match('/^C?(\d+)$/i', trim($contactId), $matches) === 1) {
+            return (int) $matches[1];
+        }
+
+        throw new RubikaWSException("Invalid contact ID: {$contactId}");
+    }
+
     protected function saveBinaryIfPathProvided(string $binary, ?string $saveToPath): void
     {
         if ($saveToPath === null) {
@@ -117,6 +130,26 @@ class RubikaWSClient
                 'code' => trim($code),
             ])
         );
+    }
+
+    public function login(?string $phone = null, ?string $code = null): array
+    {
+        if ($this->isLoggedIn()) {
+            return [
+                'status' => 'already_logged_in',
+                'loggedIn' => true,
+            ];
+        }
+
+        if ($code !== null && trim($code) !== '') {
+            return $this->submitOtp($code);
+        }
+
+        if ($phone !== null && trim($phone) !== '') {
+            return $this->requestOtp($phone);
+        }
+
+        throw new RubikaWSException('Either phone (to request OTP) or code (to submit OTP) is required.');
     }
 
     // -------------------------------------------------------------------------
@@ -281,7 +314,29 @@ class RubikaWSClient
         );
     }
 
-  
+    public function clearChatHistory(int|string $contactId): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/chats/clear-history', [
+                'contact_id' => $this->normalizeContactId($contactId),
+            ])
+        );
+    }
+
+    public function clearConversion(int|string $contactId): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/chats/clear-conversion', [
+                'contact_id' => $this->normalizeContactId($contactId),
+            ])
+        );
+    }
+
+    public function clearConversation(int|string $contactId): array
+    {
+        return $this->clearConversion($contactId);
+    }
+
     // -------------------------------------------------------------------------
     // Contacts (SQLite + Rubika Web)
     // -------------------------------------------------------------------------
@@ -314,7 +369,17 @@ class RubikaWSClient
         return $this->handleJsonResponse(
             $this->client()->post('/contacts/add', [
                 'phone' => $this->normalizePhone($phone),
-                                  'name' => $cleanName,
+                'name' => $cleanName,
+            ])
+        );
+    }
+
+    public function renameContact(int|string $contactId, string $name): array
+    {
+        return $this->handleJsonResponse(
+            $this->client()->post('/contacts/rename', [
+                'contact_id' => $this->normalizeContactId($contactId),
+                'name' => trim($name),
             ])
         );
     }
@@ -481,52 +546,4 @@ class RubikaWSClient
 
         return $binary;
     }
-
-    protected function normalizeContactId(int|string $contactId): int
-    {
-        if (is_int($contactId)) {
-            return $contactId;
-        }
-
-        if (preg_match('/^C?(\d+)$/i', trim($contactId), $matches) === 1) {
-            return (int) $matches[1];
-        }
-
-        throw new RubikaWSException("Invalid contact ID: {$contactId}");
-    }
-
-        public function clearChatHistory(int|string $contactId): array
-    {
-        return $this->handleJsonResponse(
-            $this->client()->post('/chats/clear-history', [
-                'contact_id' => $this->normalizeContactId($contactId),
-            ])
-        );
-    }
-
-    public function clearConversion(int|string $contactId): array
-    {
-        return $this->handleJsonResponse(
-            $this->client()->post('/chats/clear-conversion', [
-                'contact_id' => $this->normalizeContactId($contactId),
-            ])
-        );
-    }
-
-    public function clearConversation(int|string $contactId): array
-    {
-        return $this->clearConversion($contactId);
-    }
-
-    public function renameContact(int|string $contactId, string $name): array
-    {
-        return $this->handleJsonResponse(
-            $this->client()->post('/contacts/rename', [
-                'contact_id' => $this->normalizeContactId($contactId),
-                'name' => trim($name),
-            ])
-        );
-    }
-
-
 }

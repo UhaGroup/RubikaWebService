@@ -34,7 +34,7 @@ readonly class IncomingMessage
 
     public function extractContactId(): ?int
     {
-        if (preg_match('/-#(\d+)$/', $this->sender, $matches) === 1) {
+        if (preg_match('/\bC(\d+)$/i', trim($this->sender), $matches) === 1) {
             return (int) $matches[1];
         }
 

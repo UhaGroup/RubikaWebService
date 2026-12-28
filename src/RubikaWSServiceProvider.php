@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace RubikaWS;
 
 use Illuminate\Support\ServiceProvider;
+use RubikaWS\Console\Commands\RubikaLoginCommand;
 
 class RubikaWSServiceProvider extends ServiceProvider
 {
@@ -35,6 +36,10 @@ class RubikaWSServiceProvider extends ServiceProvider
             $this->publishes([
                 __DIR__ . '/../config/rubika-ws.php' => config_path('rubika-ws.php'),
             ], 'rubika-ws-config');
+
+            $this->commands([
+                RubikaLoginCommand::class,
+            ]);
         }
 
         if (config('rubika-ws.webhook.enabled', true)) {

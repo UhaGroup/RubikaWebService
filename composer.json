@@ -1,6 +1,6 @@
 {
     "name": "uha/rubika-ws",
-    "version": "2.0.0",
+    "version": "2.2.0",
     "description": "Laravel 13 + PHP 8.4 Composer package for Rubika Web Automation Service (RubikaWS)",
     "type": "library",
     "license": "MIT",
@@ -9,7 +9,8 @@
         "illuminate/support": "^13.0",
         "illuminate/http": "^13.0",
         "illuminate/bus": "^13.0",
-        "illuminate/queue": "^13.0"
+        "illuminate/queue": "^13.0",
+        "illuminate/console": "^13.0"
     },
     "autoload": {
         "psr-4": {

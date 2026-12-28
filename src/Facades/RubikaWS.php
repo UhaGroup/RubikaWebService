@@ -14,6 +14,7 @@ use RubikaWS\RubikaWSClient;
  * @method static bool isConnected()
  * @method static array requestOtp(string $phone)
  * @method static array submitOtp(string $code)
+ * @method static array login(?string $phone = null, ?string $code = null)
  * @method static array sendMsg(string $phone, string $message, bool $withId = true, ?string $trackingId = null)
  * @method static array sendFile(string $phone, string $path, ?string $caption = null, bool $withId = true, ?string $trackingId = null)
  * @method static array sendImage(string $phone, string $path, ?string $caption = null, bool $withId = true, ?string $trackingId = null)
@@ -24,8 +25,14 @@ use RubikaWS\RubikaWSClient;
  * @method static array cleanInput(string $phone)
  * @method static array sendDrafted(string $phone)
  * @method static array messages(string $phone, int $limit = 20)
+ * @method static array clearChatHistory(int|string $contactId)
+ * @method static array clearConversion(int|string $contactId)
+ * @method static array clearConversation(int|string $contactId)
  * @method static array contacts(?string $phone = null)
  * @method static array searchContact(string $phone)
+ * @method static array addContact(string $phone, string $name)
+ * @method static array renameContact(int|string $contactId, string $name)
+ * @method static array deleteContact(int|string $contactId)
  * @method static array getListFiles(int $page = 1, int $count = 20)
  * @method static array files(int $page = 1, int $count = 20)
  * @method static array deleteFiles(array $ids)
@@ -37,13 +44,6 @@ use RubikaWS\RubikaWSClient;
  * @method static array getLogs(int $min = 10, int $limit = 500)
  * @method static array clearLogs(bool $justBackup = true)
  * @method static string screenshot(?string $saveToPath = null)
- * @method static array addContact(string $phone, string $name)
- * @method static array clearChatHistory(int|string $contactId)
- * @method static array clearConversion(int|string $contactId)
- * @method static array clearConversation(int|string $contactId)
- * @method static array renameContact(int|string $contactId, string $name)
- * @method static array deleteContact(int|string $contactId)
-
  *
  * @see \RubikaWS\RubikaWSClient
  */
